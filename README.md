@@ -1,0 +1,77 @@
+# SBTraySwitch
+
+A lightweight, single-executable Windows system tray utility to switch Creative Sound Blaster output devices between **Headphones** and **Speakers / Optical (S/PDIF)** — designed with the **Sound BlasterX G6** in mind.
+
+No background AutoIt scripts, no startup window flash, no extra runtime dependencies.
+
+## Features
+
+- **Silent System Tray Startup** — launches directly into the notification area with no main window.
+- **Live Status Icon** — crisp vector tray icon clearly shows the active output:
+  - Sky blue **Headphones** badge
+  - Amber **Speakers** badge
+  - Muted gray + red dot when **Disconnected / Error**
+- **Instant Left-Click Toggle** — click the tray icon once to switch between Headphones and Speakers.
+- **Taskbar Pin Support (Single-Instance IPC)** — launching `SBTraySwitch.exe` a second time with no arguments tells the running instance to toggle immediately.
+- **Configurable Notifications** — choose between **Off**, a sleek non-activating **OSD Overlay** (never steals focus from games or apps), or classic **Windows Balloon Notifications**. Includes a live Test button.
+- **Optional Direct Mode Automation** — optionally toggle Creative's Direct Mode automatically per output (Headphones / Speakers).
+- **Optional Global Hotkey** — register a custom system-wide shortcut (e.g. `Ctrl + Shift + L`) to toggle outputs from anywhere.
+- **Bilingual UI (EN / DE)** — switch between German, English, or automatic system language directly in Settings.
+- **Windows Autostart** — one-click toggle using `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (no administrator rights needed).
+- **Standby/Resume Recovery** — automatically reconnects to the Sound Blaster device after Windows wakes from sleep.
+
+## Requirements
+
+- Windows 10 or Windows 11
+- **Creative Sound Blaster Command** installed (default path: `C:\Program Files (x86)\Creative\Sound Blaster Command\`)
+- **.NET Framework 4.8** (included with Windows 10/11)
+
+## Usage
+
+1. Run `SBTraySwitch.exe` — it starts silently in the system tray.
+2. **Left-click** the tray icon to toggle between Headphones and Speakers.
+3. **Right-click** the tray icon to select an output directly, reconnect the device, open **Settings**, or exit.
+
+### Command-Line Arguments
+
+| Argument | Description |
+| --- | --- |
+| *(none)* | If already running, toggles the output and exits. Otherwise starts silently in the tray. |
+| `--toggle` | Toggles between Headphones and Speakers (starts tray app if not running). |
+| `--headphones` | Switches directly to Headphones. |
+| `--speakers` | Switches directly to Speakers. |
+| `--settings` | Opens the Settings window. |
+| `--status` | Prints detected device(s), active output mode, Direct Mode state, and DLL status to stdout without starting the tray app. |
+| `--exit` | Gracefully exits the running instance. |
+
+### Configuration
+
+Settings are stored as JSON in:
+
+```text
+%APPDATA%\SBTraySwitch\settings.json
+```
+
+## Building from Source
+
+Requires the **.NET SDK** (or Visual Studio 2022) on Windows.
+
+```powershell
+dotnet build SBTraySwitch.sln -c Release
+```
+
+The single output executable is created at:
+
+```text
+src\SBTraySwitch\bin\x86\Release\net48\SBTraySwitch.exe
+```
+
+> **Note:** SBTraySwitch targets `net48` (`x86`) because Creative's `Creative.Platform.Devices.dll` and COM component `SndCrUSB.dll` are 32-bit .NET Framework libraries.
+
+## Credits & Inspiration
+
+Inspired by [heftyy/sb-output-controller](https://github.com/heftyy/sb-output-controller) (MIT), which documented how Creative's `Creative.Platform.Devices.dll` and `SndCrUSB.dll` expose output switching and Direct Mode control.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

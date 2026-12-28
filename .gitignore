@@ -1,0 +1,26 @@
+## Visual Studio / .NET
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.nupkg
+*.snupkg
+artifacts/
+TestResults/
+
+## OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+## Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
