@@ -10,6 +10,8 @@ namespace SBTraySwitch.UI;
 
 public sealed class SettingsForm : Form
 {
+    private const float LabelColumnWidth = 200f;
+
     private readonly SoundBlasterService _sbService;
     private readonly Action<NotificationStyle> _previewNotification;
     private readonly AppSettings _workingSettings;
@@ -60,7 +62,7 @@ public sealed class SettingsForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(512, 576);
+        ClientSize = new Size(564, 592);
         Padding = new Padding(12);
 
         try
@@ -112,7 +114,7 @@ public sealed class SettingsForm : Form
             RowCount = 3,
             AutoSize = true
         };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 175f));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
@@ -258,7 +260,7 @@ public sealed class SettingsForm : Form
             RowCount = 2,
             AutoSize = true
         };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140f));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
 
         _checkEnableHotKey = new CheckBox
@@ -319,7 +321,7 @@ public sealed class SettingsForm : Form
             RowCount = 3,
             AutoSize = true
         };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130f));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, LabelColumnWidth));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
