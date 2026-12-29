@@ -14,9 +14,25 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>SBTraySwitch</AssemblyName>
     <RootNamespace>SBTraySwitch</RootNamespace>
-    <Version>1.0.0</Version>
+
+    <!-- Package & PE Metadata -->
+    <AssemblyTitle>SBTraySwitch</AssemblyTitle>
     <Product>SBTraySwitch</Product>
+    <Authors>Stonerrock</Authors>
+    <Company>Stonerrock</Company>
+    <Copyright>Copyright (c) 2026 Stonerrock</Copyright>
     <Description>Lightweight Windows system tray output switcher for Creative Sound Blaster devices.</Description>
+    <RepositoryUrl>https://github.com/Stonerrock/SBTraySwitch</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Stonerrock/SBTraySwitch</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+
+    <Deterministic>true</Deterministic>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
@@ -29,12 +45,6 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="WindowsBase" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="App.config">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish GitHub Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Determine release version
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $tag = $tag.Trim()
+          $version = $tag.TrimStart("v", "V")
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Invalid release tag '$tag'. Expected format: vX.Y.Z"
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Build and package release artifacts
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
+            -Version "${{ steps.meta.outputs.version }}" `
+            -Tag "${{ steps.meta.outputs.tag }}" `
+            -OutputDir "artifacts/release"
+
+      - name: Prepare release notes from CHANGELOG.md
+        shell: pwsh
+        run: |
+          $version = "${{ steps.meta.outputs.version }}"
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $changelog = Get-Content -LiteralPath "CHANGELOG.md" -Raw
+          $pattern = "(?ms)^##\s+\[$([regex]::Escape($version))\][^\r\n]*\r?\n(.*?)(?=^##\s+\[|\z)"
+          $match = [regex]::Match($changelog, $pattern)
+          if ($match.Success) {
+            $body = $match.Groups[1].Value.Trim()
+          } else {
+            $body = "Release $tag"
+          }
+          $sums = (Get-Content -LiteralPath "artifacts/release/SHA256SUMS.txt" -Raw).Trim()
+          $notes = @"
+          $body
+
+          ### Downloads
+          - **Portable ZIP (recommended):** ``SBTraySwitch-$tag-win-x86.zip``
+          - **Standalone EXE:** ``SBTraySwitch.exe``
+          - **Checksums:** ``SHA256SUMS.txt``
+
+          ### SHA-256 Checksums
+          ``````text
+          $sums
+          ``````
+          "@
+          [System.IO.File]::WriteAllText("release-notes.md", $notes, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $assets = @(
+            "artifacts/release/SBTraySwitch-$tag-win-x86.zip",
+            "artifacts/release/SBTraySwitch.exe",
+            "artifacts/release/SHA256SUMS.txt"
+          )
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release edit $tag --title "SBTraySwitch $tag" --notes-file "release-notes.md"
+            gh release upload $tag @assets --clobber
+          } else {
+            gh release create $tag @assets --title "SBTraySwitch $tag" --notes-file "release-notes.md" --verify-tag
+          }

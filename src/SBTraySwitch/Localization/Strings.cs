@@ -75,7 +75,7 @@ public static class Strings
         ? "Der globale Hotkey konnte nicht registriert werden. Möglicherweise wird er bereits von einem anderen Programm verwendet."
         : "The global hotkey could not be registered. It may already be in use by another application.";
 
-    public static string GroupDevice => _isGerman ? "Gerät & Sound Blaster Command" : "Device & Sound Blaster Command";
+    public static string GroupDevice => _isGerman ? "Gerät && Sound Blaster Command" : "Device && Sound Blaster Command";
     public static string LabelDevice => _isGerman ? "Gerät:" : "Device:";
     public static string ButtonRefresh => _isGerman ? "Aktualisieren" : "Refresh";
     public static string LabelSbPath => _isGerman ? "SB-Command-Ordner:" : "SB Command folder:";

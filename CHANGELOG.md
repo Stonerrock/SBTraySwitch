@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-29
+
+### Added
+- Silent Windows system tray startup with no window flash on launch.
+- Crisp vector tray status icons showing the active output mode (`Headphones`, `Speakers`, or `Disconnected`).
+- Instant left-click toggle on the tray icon and full right-click context menu.
+- Single-instance Named Pipe IPC: launching `SBTraySwitch.exe` a second time with no arguments toggles the output (ideal for taskbar pinning).
+- Command-line flags: `--toggle`, `--headphones`, `--speakers`, `--settings`, `--status`, and `--exit`.
+- Settings dialog with:
+  - Switchable UI language (`Auto`, `Deutsch`, `English`).
+  - Windows autostart toggle (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, no admin required).
+  - Configurable switch notification style (`Off`, non-activating `OSD Overlay`, or `Windows Notification`) with a live Test button.
+  - Optional automatic Direct Mode switching per output.
+  - Optional global hotkey registration.
+  - Sound Blaster Command directory selection, device selector, DLL/COM registration status check, and elevated `regsvr32` helper.
+- Automatic reconnect after Windows sleep/standby resume.
+- Automated portable release packaging script (`scripts/package-release.ps1`) and GitHub Actions CI/Release workflows.
+- Complete PE/file metadata (`Product`, `Company`, `Copyright`, `FileVersion`) and clean Release output without duplicate `App.config` or `.pdb` files.

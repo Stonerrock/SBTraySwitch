@@ -60,7 +60,7 @@ public sealed class SettingsForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(496, 520);
+        ClientSize = new Size(512, 576);
         Padding = new Padding(12);
 
         try
@@ -292,7 +292,7 @@ public sealed class SettingsForm : Form
             AutoSize = true,
             ForeColor = SystemColors.GrayText,
             Font = new Font(Font.FontFamily, 8f),
-            Margin = new Padding(0, 4, 0, 0)
+            Margin = new Padding(0, 4, 0, 4)
         };
         grid.RowCount = 3;
         grid.Controls.Add(hint, 1, 2);

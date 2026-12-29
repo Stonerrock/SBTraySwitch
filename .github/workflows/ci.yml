@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (win-x86)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Release (x86)
+        run: dotnet build SBTraySwitch.sln -c Release -p:Platform=x86 --nologo /warnaserror
+
+      - name: Verify build output
+        shell: pwsh
+        run: |
+          $out = "src/SBTraySwitch/bin/x86/Release/net48"
+          if (-not (Test-Path "$out/SBTraySwitch.exe")) { throw "SBTraySwitch.exe missing!" }
+          if (-not (Test-Path "$out/SBTraySwitch.exe.config")) { throw "SBTraySwitch.exe.config missing!" }
+          if (Test-Path "$out/App.config") { throw "Duplicate App.config found in output!" }
+          if (Get-ChildItem "$out" -Filter "*.pdb") { throw "Unexpected PDB found in Release output!" }
+          Get-ChildItem "$out" | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SBTraySwitch-win-x86
+          path: src/SBTraySwitch/bin/x86/Release/net48
+          if-no-files-found: error
