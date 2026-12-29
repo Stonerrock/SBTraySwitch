@@ -33,7 +33,14 @@ public sealed class TrayApplicationContext : ApplicationContext
     private DateTime _lastSelfSwitchUtc = DateTime.MinValue;
     private SettingsForm? _openSettingsForm;
 
+    private readonly Timer _balloonDelayTimer;
+    private string _pendingBalloonTitle = string.Empty;
+    private string _pendingBalloonText = string.Empty;
+
     private Icon? _currentTrayIcon;
+    private OutputMode _renderedIconMode = OutputMode.Unknown;
+    private bool _renderedIconConnected;
+    private string? _renderedTooltip;
     private bool _disposed;
 
     public TrayApplicationContext(AppSettings settings, SingleInstanceIpc ipc, string? initialCommand)
@@ -86,9 +93,21 @@ public sealed class TrayApplicationContext : ApplicationContext
         _notifyIcon = new NotifyIcon
         {
             ContextMenuStrip = _contextMenu,
-            Visible = true
+            Visible = false
         };
         _notifyIcon.MouseClick += NotifyIcon_MouseClick;
+
+        _balloonDelayTimer = new Timer { Interval = 150 };
+        _balloonDelayTimer.Tick += (_, _) =>
+        {
+            _balloonDelayTimer.Stop();
+            if (_disposed || !_notifyIcon.Visible)
+            {
+                return;
+            }
+
+            _notifyIcon.ShowBalloonTip(3000, _pendingBalloonTitle, _pendingBalloonText, ToolTipIcon.None);
+        };
 
         _sbService.OutputModeChanged += OnSbOutputModeChanged;
         _hotKeyService.HotKeyPressed += (_, _) => ToggleOutput(showNotification: true);
@@ -96,12 +115,13 @@ public sealed class TrayApplicationContext : ApplicationContext
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         ApplyLocalization();
-        UpdateTrayVisuals();
 
-        // Initialize hardware and hotkey on the message loop right after startup.
+        // Initialize hardware before showing the tray icon so Windows caches the live
+        // connected icon (instead of Disconnected) as the notification header icon.
         MarshalToUi(() =>
         {
             ConnectDevice(initialConnect: true);
+            _notifyIcon.Visible = true;
             ApplyHotKeySetting(warnOnFailure: false);
 
             if (!string.IsNullOrWhiteSpace(initialCommand))
@@ -445,12 +465,21 @@ public sealed class TrayApplicationContext : ApplicationContext
             tooltip = tooltip.Substring(0, 60) + "...";
         }
 
-        _notifyIcon.Text = tooltip;
+        if (_renderedTooltip != tooltip)
+        {
+            _notifyIcon.Text = tooltip;
+            _renderedTooltip = tooltip;
+        }
 
-        Icon? previous = _currentTrayIcon;
-        _currentTrayIcon = TrayIconRenderer.CreateTrayIcon(_currentMode, _isConnected, size: 32);
-        _notifyIcon.Icon = _currentTrayIcon;
-        previous?.Dispose();
+        if (_currentTrayIcon == null || _renderedIconMode != _currentMode || _renderedIconConnected != _isConnected)
+        {
+            Icon? previous = _currentTrayIcon;
+            _currentTrayIcon = TrayIconRenderer.CreateTrayIcon(_currentMode, _isConnected, size: 32);
+            _notifyIcon.Icon = _currentTrayIcon;
+            _renderedIconMode = _currentMode;
+            _renderedIconConnected = _isConnected;
+            previous?.Dispose();
+        }
     }
 
     private void ShowSwitchNotification(NotificationStyle style, OutputMode mode, bool directModeActive)
@@ -464,11 +493,10 @@ public sealed class TrayApplicationContext : ApplicationContext
                 break;
 
             case NotificationStyle.WindowsBalloon:
-                _notifyIcon.ShowBalloonTip(
-                    1500,
-                    Strings.NotificationTitle,
-                    Strings.NotificationSwitched(modeName, directModeActive),
-                    ToolTipIcon.Info);
+                _pendingBalloonTitle = Strings.NotificationTitle;
+                _pendingBalloonText = Strings.NotificationSwitched(modeName, directModeActive);
+                _balloonDelayTimer.Stop();
+                _balloonDelayTimer.Start();
                 break;
         }
     }
@@ -524,6 +552,9 @@ public sealed class TrayApplicationContext : ApplicationContext
 
             _hotKeyService.Dispose();
             _sbService.Dispose();
+
+            _balloonDelayTimer.Stop();
+            _balloonDelayTimer.Dispose();
 
             _notifyIcon.Visible = false;
             _notifyIcon.Dispose();

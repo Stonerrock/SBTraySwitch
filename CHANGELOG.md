@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-29
+
+### Fixed
+- Prevent Windows 11 from caching the Disconnected (red-dot) tray icon in notification headers by connecting to the Sound Blaster device before making the tray icon visible.
+- Improve Windows Notification reliability during normal output switching by eliminating redundant `NotifyIcon` icon updates and briefly deferring `ShowBalloonTip` after tray clicks; switched to cleaner `ToolTipIcon.None` styling.
+
+### Documentation
+- Added a note explaining false-positive warnings for unsigned open-source executables in Windows SmartScreen and antivirus tools (e.g. Avast CyberCapture).
+
 ## [1.0.0] - 2026-12-29
 
 ### Added
