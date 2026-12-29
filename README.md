@@ -49,7 +49,7 @@ Download the latest release from the [Releases page](https://github.com/Stonerro
 - **Integrity Verification:** Verify downloads against `SHA256SUMS.txt` using PowerShell:
 
 ```powershell
-Get-FileHash .\SBTraySwitch-v1.0.1-win-x86.zip -Algorithm SHA256
+Get-FileHash .\SBTraySwitch-v1.0.2-win-x86.zip -Algorithm SHA256
 ```
 
 > **Note on Antivirus / SmartScreen:** `SBTraySwitch.exe` is an unsigned open-source binary built publicly via GitHub Actions. Because it is new, registers an optional global hotkey/autostart, and dynamically loads Creative's DLLs, Windows SmartScreen or heuristic scanners (such as Avast CyberCapture) may display a warning on first run. You can verify the file against `SHA256SUMS.txt` or build it directly from source.

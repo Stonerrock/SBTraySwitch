@@ -493,8 +493,11 @@ public sealed class TrayApplicationContext : ApplicationContext
                 break;
 
             case NotificationStyle.WindowsBalloon:
-                _pendingBalloonTitle = Strings.NotificationTitle;
-                _pendingBalloonText = Strings.NotificationSwitched(modeName, directModeActive);
+                string deviceLabel = _sbService.ActiveDevice?.DeviceName ?? Strings.AppName;
+                _pendingBalloonTitle = modeName;
+                _pendingBalloonText = directModeActive
+                    ? $"{deviceLabel} · {Strings.DirectModeBadge}"
+                    : deviceLabel;
                 _balloonDelayTimer.Stop();
                 _balloonDelayTimer.Start();
                 break;

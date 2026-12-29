@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-29
+
+### Fixed
+- Register an explicit Windows `AppUserModelId` (`Stonerrock.SBTraySwitch`) with `IconUri` pointing to the SBTraySwitch app logo so Windows 11 notifications always display the proper app icon in the header instead of stale cached tray icons.
+
+### Improved
+- Cleaner Windows Notification layout showing the output mode as title (`Headphones` / `Speakers`) and the active device name (plus `Direct Mode` when enabled) as subtitle instead of duplicating `SBTraySwitch`.
+- Upgraded GitHub Actions workflows (`actions/checkout@v7`, `actions/setup-dotnet@v6`, `actions/upload-artifact@v7`) to native Node.js 24 versions, eliminating deprecation warnings.
+
 ## [1.0.1] - 2026-12-29
 
 ### Fixed

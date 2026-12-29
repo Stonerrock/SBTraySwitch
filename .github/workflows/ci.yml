@@ -17,10 +17,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.0.x'
 
@@ -38,7 +38,7 @@ jobs:
           Get-ChildItem "$out" | Select-Object Name, Length | Format-Table -AutoSize
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SBTraySwitch-win-x86
           path: src/SBTraySwitch/bin/x86/Release/net48

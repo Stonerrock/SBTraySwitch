@@ -36,6 +36,8 @@ internal static class Program
             return 0;
         }
 
+        WindowsNotificationIdentity.Register();
+
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 

@@ -79,6 +79,69 @@ public static class TrayIconRenderer
         return bmp;
     }
 
+    public static Bitmap RenderAppLogoBitmap(int size = 128)
+    {
+        var bmp = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        g.Clear(Color.Transparent);
+
+        float s = size;
+        float pad = s * 0.04f;
+        float d = s - 2f * pad;
+
+        using (var bgBrush = new LinearGradientBrush(new PointF(0, 0), new PointF(s, s), BadgeTop, BadgeBottom))
+        {
+            g.FillEllipse(bgBrush, pad, pad, d, d);
+        }
+
+        using (var borderPen = new Pen(BadgeBorder, Math.Max(1f, s * 0.04f)))
+        {
+            float inset = pad + s * 0.015f;
+            g.DrawEllipse(borderPen, inset, inset, d - s * 0.03f, d - s * 0.03f);
+        }
+
+        float hpPenW = Math.Max(1.5f, s * 0.095f);
+        using (var hpPen = new Pen(HeadphonesAccent, hpPenW) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        {
+            g.DrawArc(hpPen, s * 0.22f, s * 0.22f, s * 0.56f, s * 0.56f, 180f, 125f);
+        }
+
+        using (var hpBrush = new SolidBrush(HeadphonesAccent))
+        {
+            g.FillRectangle(hpBrush, s * 0.17f, s * 0.48f, s * 0.15f, s * 0.26f);
+            g.FillEllipse(hpBrush, s * 0.17f, s * 0.43f, s * 0.15f, s * 0.10f);
+            g.FillEllipse(hpBrush, s * 0.17f, s * 0.69f, s * 0.15f, s * 0.10f);
+        }
+
+        using (var spBrush = new SolidBrush(SpeakersAccent))
+        {
+            PointF[] pts =
+            {
+                new(s * 0.44f, s * 0.47f),
+                new(s * 0.53f, s * 0.47f),
+                new(s * 0.65f, s * 0.36f),
+                new(s * 0.65f, s * 0.72f),
+                new(s * 0.53f, s * 0.61f),
+                new(s * 0.44f, s * 0.61f)
+            };
+            g.FillPolygon(spBrush, pts);
+        }
+
+        float wavePenW = Math.Max(1.2f, s * 0.065f);
+        using (var wavePen = new Pen(SpeakersAccent, wavePenW) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        {
+            g.DrawArc(wavePen, s * 0.59f, s * 0.42f, s * 0.18f, s * 0.24f, -55f, 110f);
+            if (size >= 32)
+            {
+                g.DrawArc(wavePen, s * 0.61f, s * 0.34f, s * 0.26f, s * 0.40f, -50f, 100f);
+            }
+        }
+
+        return bmp;
+    }
+
     private static void DrawHeadphonesGlyph(Graphics g, float s, Color color)
     {
         float arcW = Math.Max(1.8f, s * 0.095f);
